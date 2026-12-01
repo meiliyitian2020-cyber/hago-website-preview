@@ -1,0 +1,264 @@
+{
+  "target": "dist/index.html",
+  "baseline": "f8026d91802eb907a54d9f84c349aa306ef098cd:dist/index.html",
+  "errors": [],
+  "output": [
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "en",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -1881.36,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            -412.53,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            1062.95,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "id",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            419.18,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            2846.91,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            1348.9,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "hi",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -1584.89,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            -412.53,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            271.84,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "lang": "zh",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -1881.36,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            -470.13,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            1062.95,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "en",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -3839.59,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            671.69,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            1540.26,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "id",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            321.5,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            1192.86,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            2212.54,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "hi",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -5577.3,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            698.28,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            36.69,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "lang": "zh",
+      "diffs": {
+        "policy/terms": {
+          "#site-footer": [
+            0,
+            -3813,
+            0,
+            0
+          ]
+        },
+        "policy/privacy": {
+          "#site-footer": [
+            0,
+            617.28,
+            0,
+            0
+          ]
+        },
+        "policy/children": {
+          "#site-footer": [
+            0,
+            1566.86,
+            0,
+            0
+          ]
+        }
+      },
+      "textIssues": {}
+    }
+  ],
+  "testedCommit": "1aea9f06aa87c920bcc952fc18f9cc7192d94671"
+}
