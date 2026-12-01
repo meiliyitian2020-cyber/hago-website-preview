@@ -1879,7 +1879,7 @@ function render(){
   activePage=route;document.body.classList.toggle('home-mode',route==='home');document.body.classList.remove('motion-ready');
   if(route==='home'&&section&&slideIds.includes(section))homeSlide=slideIds.indexOf(section);else if(route==='home'&&previous!=='home')homeSlide=0;
   document.documentElement.lang=lang==='zh'?'zh-CN':lang;
-  document.title=(route==='home'?'Hago — '+(lang==='zh'?'相遇，让快乐多一点':lang==='hi'?'मिलें, लाइव आएँ और दोस्त बनाएँ':'Party, live stream and make friends'):(data().nav[route]||data().footer[route.split('/')[1]]||data().footer.law)+' — Hago');
+  document.title=(route==='home'?'Hago — '+(({zh:'一起玩游戏，结识新朋友',hi:'गेम खेलें और दोस्त बनाएँ',id:'Main Game, Cari Teman',en:'Play Games, Make Friends'})[lang]):(data().nav[route]||data().footer[route.split('/')[1]]||data().footer.law)+' — Hago');
   renderHeader();renderFooter();
   $('#main-content').innerHTML=route==='home'?homePage():route==='about'?aboutPage():route==='help'?helpPage():route==='contact'?contactPage():route==='safety'?safetyPage():policyPage(route==='law-enforcement'?'law':route.split('/')[1]);
   if(route==='help')renderFaq();if(route==='home'){setHomeSlide(homeSlide);playOpening();}observeHomeLayout();

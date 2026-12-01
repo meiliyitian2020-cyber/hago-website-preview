@@ -15,13 +15,14 @@ function alignProductSlots(){
    minHeight:'0',height:'auto'});
   element.after(clone);
   const size=clone.getBoundingClientRect()[dimension];
+  const baselineScrollHeight=clone.scrollHeight;
   clone.remove();
   element.style[dimension]=size+'px';
-  if(dimension==='height'&&element.scrollHeight>size+2)issues.push(element.textContent);
+  if(dimension==='height'&&element.scrollHeight>baselineScrollHeight+2)issues.push(element.textContent);
  }
  if(activePage==='home'){
   probe($('#hello h1'),reference.home.title,'height',true);
-  probe($('#hello .hero-description'),reference.home.description,'height',true);
+  probe($('#hello .hero-description'),(lang==='zh'&&innerWidth>680?reference.home.description.replace('Hago','Hago 官方网站'):reference.home.description),'height',true);
   reference.home.scenes.forEach((scene,i)=>{
    probe($('#'+scene.id+' .scene-copy h2'),scene.title,'height',true);
    probe($('#'+scene.id+' .scene-copy>p'),scene.description,'height',true);
@@ -32,6 +33,7 @@ function alignProductSlots(){
   let intro=reference[activePage]?.intro;
   if(activePage.startsWith('policy/'))intro=reference.policyDescriptions[activePage.split('/')[1]];
   if(activePage==='law-enforcement')intro=reference.policyDescriptions.law;
+  if(activePage==='about'&&lang==='zh'&&innerWidth>680)intro=intro.replace('Hago','Hago Official Site');
   if(intro)probe($('.page-intro>.wrap>p'),intro,'height',true);
   if(activePage==='about'){
    probe($('.about-copy h2'),reference.about.heading,'height',true);
@@ -40,6 +42,11 @@ function alignProductSlots(){
     probe($('h3',article),reference.about.values[i][0],'height',true);
     probe($('p',article),reference.about.values[i][1],'height',true);
    });
+  }
+  if(activePage==='help'){
+   const items=reference.faqs.filter(f=>helpCategory==='all'||f[0]===helpCategory);
+   if(!searchQuery)$$('.faq-item summary').forEach((item,i)=>probe(item,items[i][1].replace('Hago','Game Chat'),'height'));
+   $$('.support-guide li').forEach((item,i)=>probe(item,reference.help.preparation[helpCategory][i].replace('Hago','Game Chat'),'height'));
   }
   probe($('.footer-brand>p'),reference.footer.tagline,'height',true);
  }

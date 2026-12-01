@@ -7,6 +7,7 @@ const { chromium } = require(process.env.HAGO_PLAYWRIGHT || 'playwright');
 const root = path.resolve(__dirname, '..');
 const target = process.env.HAGO_URL || pathToFileURL(path.join(root, 'dist/index.html')).href;
 const baseline = process.env.HAGO_BASELINE;
+const resultFile=process.env.HAGO_QA_RESULT||'results.json';
 const routes = ['about', 'help', 'contact', 'safety', 'policy/terms', 'policy/privacy',
  'policy/children', 'policy/community', 'policy/bullying', 'policy/cookies', 'law-enforcement'];
 const channels = ['apple','google','apk','xiaomi','oppo','vivo','huawei'];
@@ -35,16 +36,16 @@ async function measure(page, additional = []) {
 }
 
 async function ready(page, address) {
- await page.goto(address);
+ await page.goto(address,{waitUntil:'domcontentloaded'});
  await page.evaluate(() => document.fonts.ready);
- await page.waitForTimeout(720);
+ await page.waitForTimeout(90);
 }
 
 async function run() {
  const browser = await chromium.launch({executablePath: process.env.HAGO_CHROME,headless:true});
  try {
  for (const [width,height] of [[1440,900],[390,844]]) {
-  const context = await browser.newContext({viewport:{width,height}});
+  const context = await browser.newContext({viewport:{width,height},reducedMotion:"reduce"});
   const page = await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',response=>{if(response.status()>=400&&response.url().startsWith(new URL(target).origin)) errors.push(response.status()+' '+response.url());});
@@ -52,7 +53,7 @@ async function run() {
   if(reference) await reference.route('**/*.mp4',route=>route.abort());
   for (const lang of ['en','id','hi','zh']) {
    const entry = {width,height,lang,diffs:{}, textIssues:{}};
-   output.push(entry);
+   output.push(entry); console.log(width,height,lang);
    async function audit(route, additional = []) {
     await ready(page,url(target,lang,route));
     const issues = await page.locator('html').getAttribute('data-alignment-issues');
@@ -93,13 +94,13 @@ async function run() {
    for(const id of ['voice','live','pk','games','creator']){
     const index=['voice','live','pk','games','creator'].indexOf(id)+1;
     await page.locator('[data-slide="'+index+'"]').click();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(90);
     const sceneArt=page.locator('#'+id+' .scene-artwork');
     assert.equal(await sceneArt.evaluate(img=>img.naturalWidth+':'+img.naturalHeight),'720:1280');
     if(lang==='zh'&&id==='voice') await page.screenshot({path:path.join(root,'qa',width+'-feature.png'),animations:'disabled'});
     if(reference){
      await reference.locator('[data-slide="'+index+'"]').click();
-     await reference.waitForTimeout(700);
+     await reference.waitForTimeout(90);
      const extra=['#'+id+' .scene-visual','#'+id+' .scene-artwork','#'+id+' .desktop-downloads .download-module'];
      const a=await measure(page,extra),b=await measure(reference,extra);
      const diffs=Object.fromEntries(extra.filter(k=>a[k]&&b[k]).map(k=>
@@ -145,7 +146,7 @@ async function run() {
   await context.close();
  }
  }finally{
-  fs.writeFileSync(path.join(root,'qa/results.json'),JSON.stringify({target,baseline,errors,output},null,2));
+  fs.writeFileSync(path.join(root,'qa/'+resultFile),JSON.stringify({target,baseline,errors,output},null,2));
   await browser.close();
  }
  assert.deepEqual(errors,[]);

@@ -119,7 +119,7 @@ def build():
             'hi':'Hago की आधिकारिक नीति। प्रकाशित संस्करण के लिए आधिकारिक लिंक खोलें।',
             'en':'Official Hago policy text. Follow the link for the published version.',
         }[lang]
-    keys=('home','about','help','contact','safety','footer','policyDescriptions')
+    keys=('home','about','help','contact','safety','footer','policyDescriptions','faqs')
     refs={lang:{k:t[k] for k in keys} for lang,t in refs.items()}
     for t in refs.values():
         t['home']={k:t['home'][k] for k in ('title','description','scenes')}
@@ -129,8 +129,8 @@ def build():
     page=replace_object(page,'CONTENT',content)
     page=replace_object(page,'LINKS',links)
     page=replace_object(page,'POLICIES',policy_content())
-    write(ASSETS/'hero-background.svg',paint.background(1600,900))
-    write(ASSETS/'about-placeholder.svg',slot_art(720,720,'Hago'))
+    write(ASSETS/'hero-background.svg',paint.background(1920,1080))
+    write(ASSETS/'about-placeholder.svg',slot_art(822,756,'Hago'))
     for name in ('brand-wordmark.png','hero-background.svg','about-placeholder.svg','favicon.png','app-icon.png'):
         names[name]='assets/'+name
     for path in (SOURCE/'shared').glob('download-*'):
