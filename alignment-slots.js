@@ -37,7 +37,11 @@ function alignProductSlots(){
   if(intro)probe($('.page-intro>.wrap>p'),intro,'height',true);
   if(activePage==='about'){
    probe($('.about-copy h2'),reference.about.heading,'height',true);
-   $$('.about-copy>p').forEach((p,i)=>probe(p,reference.about.paragraphs[i],'height',true));
+   $$('.about-copy>p').forEach((p,i)=>{
+    const text=reference.about.paragraphs[i];
+    const useLongerReference=innerWidth<=680&&(lang==='en'||lang==='hi');
+    probe(p,useLongerReference?text.replaceAll('Hago','Game Chat'):text,'height',true);
+   });
    $$('.about-values article').forEach((article,i)=>{
     probe($('h3',article),reference.about.values[i][0],'height',true);
     probe($('p',article),reference.about.values[i][1],'height',true);

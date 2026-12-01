@@ -4,7 +4,8 @@
 
 | 项目 | 核对结果 |
 | --- | --- |
-| 产品 | [Hago 原站](https://ihago.net/)桌面返回 200，移动端入口由页面脚本切至 `/m/`。标题主张为 Play Games, Make Friends。 |
+| 产品 | [Hago 原站](https://ihago.net/)桌面返回 200，移动端入口由页面脚本切至 `/m/`。标题主张为 Play Games, Make Friends。官网首页正文确认了匹配游戏、群组聊天和直播，3D 空间以官方商店说明补充。 |
+| 原站 About 与 Contact | [About Us](https://ihago.net/?lang=en#/about)确认主体和总部地址，并列出公司服务范围。[Contact Us](https://ihago.net/?lang=en#/contact)区分创作者与商务合作。评审表单为前端校验，现有原站的回复时限不适用于本评审流程。 |
 | Android | [Google Play](https://play.google.com/store/apps/details?id=com.yy.hiyo)，包名 `com.yy.hiyo`，开发者 HAGO SINGAPORE PTE. LTD.。功能文案依据商店的派对游戏、语音房、直播和 3D 空间说明。 |
 | iOS | [App Store](https://apps.apple.com/sg/app/hago-party-chat-games/id1400667917)，应用 ID `1400667917`，开发者 HAGO Singapore PTE. LTD。名称大小写与 Google Play 有差异。 |
 | 主体与联系方式 | [官方隐私政策](https://www.ihago.net/a/license/register-policy.html?lang=en)披露主体 HAGO Singapore PTE. LTD.，邮箱 `hagogamez@gmail.com`，地址 30 Pasir Panjang Road #15-31A Mapletree Business City, Singapore 117440。Google Play 的 App support 邮箱与政策相同，开发者联系邮箱另列为 kaixin180329@gmail.com。Google Play 的地址只在标点与大小写上不同。评审站采用 App support 邮箱。 |
