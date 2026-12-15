@@ -986,7 +986,6 @@ function alignProductSlots(){
   reference.home.scenes.forEach((scene,i)=>{
    probe($('#'+scene.id+' .scene-copy h2'),scene.title,'height',true);
    probe($('#'+scene.id+' .scene-copy>p'),scene.description,'height',true);
-   probe($('.screen-nav [data-slide="'+(i+1)+'"]'),scene.title,'width');
   });
   fitMobileHome(true);
  }else{
