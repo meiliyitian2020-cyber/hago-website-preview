@@ -403,9 +403,47 @@ body:not(.home-mode) .download-band .more-downloads{color:var(--green)}
 .cookie-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
 .cookie-actions .button{min-width:0;white-space:normal;overflow-wrap:anywhere}
 .cookie-actions .button[aria-current="true"]{text-decoration:underline;text-underline-offset:3px}
+#cookie-preferences{
+ position:fixed;z-index:80;left:16px;bottom:14px;margin:0;width:min(408px,100% - 48px);
+ max-height:calc(100dvh - 48px);overscroll-behavior:contain;
+ background:#fff;border:1px solid #e7cd65;border-radius:16px;padding:8px 14px 12px;
+ box-shadow:0 8px 28px #49360526,0 2px 6px #4936050d;
+}
+.mobile-menu-open #cookie-preferences,#dialog-root:not(:empty)~#cookie-preferences{display:none!important}
+#cookie-preferences .dialog-title{gap:10px}
+#cookie-preferences h2{font-size:14px;line-height:1.25;letter-spacing:normal}
+#cookie-preferences .cookie-toggle{display:flex;align-items:center;gap:8px;padding:0 4px 0 0;text-align:left;min-height:32px;font:inherit;color:var(--green)}
+#cookie-preferences .cookie-toggle::after{content:"";width:7px;height:7px;flex:none;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+#cookie-preferences .cookie-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#cookie-preferences .cookie-toggle:hover{text-decoration:underline;text-underline-offset:3px}
+#cookie-preferences .close-button{flex:none;width:28px;height:28px;background:#fff5c9}
+#cookie-preferences .close-button svg{width:15px;height:15px}
+#cookie-preferences>p{margin:3px 0 9px;font-size:13px;line-height:1.4;color:#564d32}
+#cookie-preferences .cookie-actions{margin:0;gap:10px}
+#cookie-preferences .button{min-height:36px;padding:5px 6px;border-radius:9px;font-size:12px;line-height:1.3}
+#cookie-details{border-top:1px solid var(--line);margin:0 0 12px}
+#cookie-details p,#cookie-details .cookie-option{padding:0;margin:8px 0 0;font-size:12px;color:#564d32;line-height:1.5;border:0}
+#cookie-details .cookie-option strong{font-size:12px}
+#cookie-details .cookie-option small{font-size:11px;color:var(--green)}
+#cookie-details .cookie-option p{margin-top:2px}
+@media(min-width:681px) and (max-height:790px){
+ #cookie-preferences{width:418px;padding:6px 14px 10px;bottom:10px}
+ #cookie-preferences>p{margin:2px 0 8px;font-size:12px;line-height:1.35}
+}
+@media(max-width:680px){
+ #cookie-preferences{left:0;right:0;margin-inline:auto;width:min(440px,100%);bottom:0;max-height:calc(100dvh - 64px);border-radius:16px 16px 0 0;box-shadow:0 -5px 24px #49360526;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+ #cookie-preferences .button{min-height:40px}
+ /* Keep the mobile download dock accessible above the collapsed panel. */
+ .home-mode:has(#cookie-preferences .cookie-toggle[aria-expanded=false]) #site-footer .inner-app-identity{position:absolute;top:100%;visibility:hidden}
+ .home-mode:has(#cookie-preferences .cookie-toggle[aria-expanded=false]) #site-footer{margin-bottom:max(0px,calc(var(--cookie-height,0px) - env(safe-area-inset-bottom,0px)))}
+ #cookie-preferences .close-button{width:32px;height:32px}
+}
+@media(max-width:370px){
+ #cookie-preferences .dialog-title{gap:7px}
+ #cookie-preferences>p{font-size:12px}
+}
 .home-cookie-settings{display:none}
 @media(max-width:680px){
- .cookie-actions{grid-template-columns:1fr}
  .home-mode #site-footer .entity-name{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;flex-wrap:wrap}
  .home-mode .home-cookie-settings{display:block;color:var(--green);font:inherit;text-decoration:underline;padding:0;min-height:16px}
 }
@@ -888,10 +926,6 @@ function readCookieChoice(now=Date.now()){
   return choice;
  }catch{return null;}
 }
-function maybePromptCookies(){
- if(/^#\/?(?:policy\/|law-enforcement)/.test(location.hash)||activePage.startsWith('policy/')||activePage==='law-enforcement')return;
- if(!cookiePromptShown&&!readCookieChoice()&&!$('#dialog-root').firstElementChild)showCookies();
-}
 function cookieIntro(t){
  const url=new URL('#/policy/cookies',location.href);
  url.searchParams.set('lang',lang);
@@ -899,11 +933,76 @@ function cookieIntro(t){
  const policyLink=`<a class="text-link cookie-policy-link" href="${escape(url.href)}" target="_blank" rel="noopener">${escape(label)}</a>`;
  return escape(t.cookie.intro).replace(lang==='zh'?'《{policy}》':'{policy}',policyLink);
 }
+// Preferences float independently so browsing and the site's modal dialogs still work.
+let cookieOpener=null;
+const cookieSizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(([entry])=>{
+ if(entry.target.isConnected)document.body.style.setProperty('--cookie-height',entry.target.offsetHeight+'px');
+});
+function closeCookiePanel(){
+ const panel=$('#cookie-preferences');
+ if(!panel)return;
+ const restore=panel.contains(document.activeElement);
+ cookieSizeObserver?.disconnect();
+ document.body.style.removeProperty('--cookie-height');
+ panel.remove();
+ if(restore&&cookieOpener?.isConnected)cookieOpener.focus({preventScroll:true});
+ cookieOpener=null;
+}
+function openCookiePanel(inner){
+ let panel=$('#cookie-preferences');
+ if(!panel){
+  cookieOpener=document.activeElement;
+  panel=document.createElement('section');
+  panel.id='cookie-preferences';
+  panel.className='modal-shell';
+  panel.setAttribute('role','dialog');
+  panel.setAttribute('aria-modal','false');
+  panel.setAttribute('aria-labelledby','cookie-heading');
+  panel.tabIndex=-1;
+  document.body.append(panel);
+  cookieSizeObserver?.observe(panel);
+ }
+ panel.lang=document.documentElement.lang;
+ panel.innerHTML=inner;
+}
 function showCookies(){
  cookiePromptShown=true;
  const t=data(),c=t.cookie,saved=readCookieChoice();
- const current=saved?.decision??(saved?.analytics===false?'essential-only':null);
- openDialog(`<div class="dialog-title"><h2 id="dialog-heading">${c.title}</h2>${closeButton()}</div><p class="cookie-intro">${cookieIntro(t)}</p><div class="cookie-option"><div><strong>${c.essential}</strong><p>${c.essentialText}</p></div><small>${c.always}</small></div><p class="modal-note">${c.note}</p><div class="modal-actions cookie-actions"><button class="button" type="button" data-action="cookie-reject" aria-current="${current==='essential-only'}">${c.reject}</button><button class="button" type="button" data-action="cookie-save" aria-current="${current==='accept-all'}">${c.accept}</button></div>`);
+ const decision=saved?.decision??(saved?.analytics===false?'essential-only':null);
+ const current=$('#cookie-preferences .cookie-toggle');
+ const expanded=current?current.getAttribute('aria-expanded')==='true':!window.matchMedia('(max-width:680px)').matches;
+ openCookiePanel(`
+  <div class="dialog-title">
+   <h2 id="cookie-heading"><button class="cookie-toggle" type="button" aria-expanded="${expanded}" aria-controls="cookie-details">${c.title}</button></h2>
+   ${closeButton()}
+  </div>
+  <p class="cookie-intro">${cookieIntro(t)}</p>
+  <div id="cookie-details" ${expanded?'':'hidden'}>
+   <div class="cookie-option"><div><strong>${c.essential}</strong><p>${c.essentialText}</p></div><small>${c.always}</small></div>
+   <p>${c.note}</p>
+  </div>
+  <div class="modal-actions cookie-actions">
+   <button class="button" type="button" data-action="cookie-reject" aria-current="${decision==='essential-only'}">${c.reject}</button>
+   <button class="button" type="button" data-action="cookie-save" aria-current="${decision==='accept-all'}">${c.accept}</button>
+  </div>`);
+ const toggle=$('#cookie-preferences .cookie-toggle');
+ toggle.onclick=()=>{
+  const details=$('#cookie-details');
+  details.hidden=!details.hidden;
+  toggle.setAttribute('aria-expanded',String(!details.hidden));
+ };
+}
+function maybePromptCookies(){
+ const panel=$('#cookie-preferences');
+ if(/^#\/?(?:policy\/|law-enforcement)/.test(location.hash)||activePage.startsWith('policy/')||activePage==='law-enforcement'){
+  closeCookiePanel();
+  return;
+ }
+ if(panel){
+  if(panel.lang!==document.documentElement.lang)showCookies();
+  return;
+ }
+ if(!cookiePromptShown&&!readCookieChoice()&&!$('#dialog-root').firstElementChild)showCookies();
 }
 document.addEventListener('change',event=>{if(event.target.id==='language'){lang=event.target.value;storage.set('hago-preview-language',lang);render();}});
 document.addEventListener('input',event=>{if(event.target.id==='faq-search'){searchQuery=event.target.value;renderFaq();}});
@@ -919,9 +1018,10 @@ document.addEventListener('click',event=>{
  if(action==='start-hero-video'){heroUserStarted=true;syncHeroVideo();return;}
  if(action==='more-downloads'){showMoreDownloads(event.target.closest('[data-action=more-downloads]'));return;}
  if(action==='preview-download'){const destination=LINKS[event.target.closest('[data-channel]').dataset.channel];if(destination)window.open(destination,'_blank','noopener,noreferrer');else toast(PRODUCT_PENDING[lang]);return;}
+ if(action==='close-dialog'&&event.target.closest('#cookie-preferences')){closeCookiePanel();return;}
  if(action==='close-dialog'||(action==='backdrop'&&event.target.classList.contains('dialog-backdrop'))){closeDialog();return;}
  if(anchor?.classList.contains('cookie-policy-link')){
-  event.preventDefault();closeDialog();
+  event.preventDefault();closeCookiePanel();
   if(activePage==='policy/cookies'){
    $('#main-content').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});return;
   }
@@ -939,13 +1039,13 @@ document.addEventListener('click',event=>{
   const saved=storage.get(cookieChoiceKey)===record;
   if(!saved){try{localStorage.removeItem(cookieChoiceKey);}catch{}}
   cookiePromptShown=false;
-  closeDialog();toast(saved?data().cookie.saved:data().cookie.unsaved);return;
+  closeCookiePanel();toast(saved?data().cookie.saved:data().cookie.unsaved);return;
  }
  if(event.target.closest('#form-again')){render();return;}
  if(event.target.closest('#mobile-nav a'))setMobileMenu(false);
 });
 document.addEventListener('submit',event=>{if(event.target.id!=='contact-form')return;event.preventDefault();if(!event.target.checkValidity()){event.target.reportValidity();return;}$('#form-result').innerHTML=`<div class="form-result">${data().contact.success}</div><button class="text-link" id="form-again">${data().contact.again}${icon('arrow')}</button>`;event.target.hidden=true;$('#form-result').scrollIntoView({block:'center',behavior:'smooth'});});
-document.addEventListener('keydown',event=>{if(!$('#dialog-root').firstElementChild){if(event.key==='Escape'&&$('#mobile-nav')?.classList.contains('open')){setMobileMenu(false);$('#menu-toggle').focus();}return;}if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const list=$$('a[href],button,input,select,textarea,[tabindex="0"]',$('#dialog-root')).filter(el=>!el.disabled);if(!list.length)return;const first=list[0],last=list.at(-1);if(event.shiftKey&&(document.activeElement===first||document.activeElement=== $('.dialog-backdrop section'))){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+document.addEventListener('keydown',event=>{if(!$('#dialog-root').firstElementChild){if(event.key==='Escape'&&$('#mobile-nav')?.classList.contains('open')){setMobileMenu(false);$('#menu-toggle').focus();}else if(event.key==='Escape'&&!event.defaultPrevented)closeCookiePanel();return;}if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const list=$$('a[href],button,input,select,textarea,[tabindex="0"]',$('#dialog-root')).filter(el=>!el.disabled);if(!list.length)return;const first=list[0],last=list.at(-1);if(event.shiftKey&&(document.activeElement===first||document.activeElement=== $('.dialog-backdrop section'))){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 function canNavigate(){return activePage==='home'&&!$('#dialog-root').firstElementChild&&!$('#mobile-nav')?.classList.contains('open');}
 function needsInnerScroll(target,direction){const slide=target.closest?.('.home-slide');return !!slide&&slide.scrollHeight>slide.clientHeight+2&&(direction>0?slide.scrollTop+slide.clientHeight<slide.scrollHeight-2:slide.scrollTop>2);}
 document.addEventListener('wheel',event=>{
